@@ -1,0 +1,8 @@
+_stage_test.html
+Index.before-simplify.html
+_to_delete/
+node_modules/
+.env
+*.log
+~$*
+assets/ally-intro small.mp4

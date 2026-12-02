@@ -1,0 +1,1204 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<title>RTM Reimbursement Calculator | Active SOS Connect</title>
+<meta name="description" content="Model what remote therapeutic monitoring (RTM) could return for your chiropractic or pain practice, and see how Active SOS Connect supports the work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: navy hero band, inputs in a left column, sticky navy results panel on the right; mobile stacks with a pinned result bar. */
+:root{
+  --surface:#F5F7FA; --raised:#FFFFFF; --panel:#0D1F3C; --panel-ink:#FFFFFF; --panel-muted:#B6C2D4;
+  --ink:#0A1628; --muted:#4A5568; --line:#D9E0EA; --gold:#E8B64A; --on-gold:#0A1628;
+  --navy-900:#0A1628; --navy-600:#1B3A6B; --focus:#0A1628; --field:#FFFFFF;
+  --c1:#1B3A6B; --c2:#E8B64A; --c3:#7B93BD; --warn-bg:#FFFBEB; --warn-ink:#7A5212; --warn-line:#F6E05E;
+  --display:"Montserrat","Helvetica Neue",Arial,sans-serif; --body:"Open Sans","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --surface:#0A1628; --raised:#0D1F3C; --panel:#1B3A6B; --ink:#FFFFFF; --muted:#B6C2D4; --line:#24406E;
+  --focus:#E8B64A; --field:#0A1628; --c1:#E8B64A; --c2:#8FB0E8; --c3:#5A79AE;
+  --warn-bg:#2A2410; --warn-ink:#F0D58A; --warn-line:#6B5A1E; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --surface:#0A1628; --raised:#0D1F3C; --panel:#1B3A6B; --ink:#FFFFFF; --muted:#B6C2D4; --line:#24406E;
+  --focus:#E8B64A; --field:#0A1628; --c1:#E8B64A; --c2:#8FB0E8; --c3:#5A79AE;
+  --warn-bg:#2A2410; --warn-ink:#F0D58A; --warn-line:#6B5A1E; color-scheme:dark;}
+
+*{box-sizing:border-box}
+body{background:var(--surface);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;margin:0}
+h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1200px;margin-inline:auto;padding-inline:16px}
+
+/* hero */
+.hero{background:var(--navy-900);color:#fff;border-bottom:1px solid var(--navy-600)}
+.hero .wrap{padding-block:40px 36px;display:grid;gap:12px}
+.eyebrow{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#B6C2D4}
+.hero h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{margin:0;max-width:62ch;font-size:18px;color:#DCE4F0}
+
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:32px;padding-block:32px 48px;align-items:start}
+.results{position:sticky;top:16px;display:grid;gap:16px}
+.col{display:grid;gap:24px;min-width:0}
+@media (max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr);padding-bottom:110px;gap:24px}
+  .results{position:static}
+  /* mobile order: Start here, then the results, then everything else */
+  #inputs{display:contents}
+  #inputs>.quick{order:1}
+  .results{order:2}
+  #inputs>*:not(.quick){order:3}
+}
+
+/* cards */
+.card{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:20px;min-width:0}
+.card h2{font-size:22px}
+.card .sub{margin:-12px 0 0;color:var(--muted);font-size:14px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.02em;border:1.5px solid var(--line);background:var(--field);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.fields{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.fields{grid-template-columns:minmax(0,1fr)}.card{padding:20px 16px}}
+.field{display:grid;gap:6px;min-width:0}
+.field label{font-weight:700;font-size:14px}
+.field .count{font-size:13.5px;font-weight:700;color:var(--ink)}
+.field .hint{font-size:12.5px;color:var(--muted);line-height:1.45}
+.rov{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.2}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:center}
+input[type=number]{width:100%;font:inherit;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+input[type=range]{width:100%;accent-color:var(--c1);min-width:0}
+:root[data-theme="dark"] input[type=range]{accent-color:var(--gold)}
+.quick{border:2px solid var(--c1)}
+.tog{justify-self:start;font-size:14px;padding:10px 16px}
+#detailWrap[hidden]{display:none}
+.subblock{display:grid;gap:4px}
+.subh{font-size:18px}
+.sumnote ul{margin:6px 0 0;padding-left:20px;display:grid;gap:2px}
+.sumnote .cav{margin:10px 0 0}
+.sumnote .cav a{color:inherit;font-weight:700}
+.sumnote{font-size:13px;color:var(--muted);background:var(--surface);border-radius:8px;padding:8px 12px}
+
+/* results */
+.panel{background:var(--panel);color:var(--panel-ink);border-radius:12px;padding:24px;display:grid;gap:18px;border:1px solid var(--navy-600)}
+.panel .lab{font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--panel-muted)}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(36px,6vw,52px);line-height:1.05;color:var(--gold)}
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;border-top:1px solid rgba(255,255,255,.18);padding-top:16px}
+.mini .v{font-family:var(--display);font-weight:700;font-size:22px;color:#fff}
+.mini .l{font-size:12.5px;color:var(--panel-muted);line-height:1.35}
+.cta{display:inline-flex;justify-content:center;align-items:center;font-family:var(--display);font-weight:700;background:var(--gold);color:var(--on-gold);text-decoration:none;padding:12px 24px;border-radius:8px}
+.cta:hover{filter:brightness(1.06)}
+.btn2{font-family:var(--display);font-weight:700;font-size:14px;background:transparent;color:var(--panel-ink);border:1.5px solid rgba(255,255,255,.45);padding:11px 20px;border-radius:8px;cursor:pointer}
+.btn2:hover{border-color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.panel :focus-visible{outline-color:var(--gold)}
+.fine{font-size:12.5px;color:var(--panel-muted);line-height:1.5;margin:0}
+
+.funnel{display:grid;gap:10px}
+.fl{display:grid;gap:4px}
+.fl .t{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.fl .t b{font-weight:700}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c1);border-radius:5px}
+
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th{font-family:var(--display);font-size:12px;letter-spacing:.06em;text-transform:uppercase;text-align:right;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+td.code{font-family:var(--display);font-weight:700;white-space:nowrap}
+td.desc{text-align:left;color:var(--muted);min-width:200px}
+tfoot td{font-weight:700;border-bottom:none}
+.hl{background:var(--surface);font-weight:700}
+
+/* chart */
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-family:var(--body);font-size:12px}
+.chart .grid line{stroke:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+
+details.assume summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:18px}
+details.assume[open] summary{margin-bottom:16px}
+.rates{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.rates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.notes{display:grid;gap:10px;font-size:14px;color:var(--muted)}
+.notes p{margin:0;max-width:78ch}
+.warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:8px;padding:12px 14px;font-size:14px}
+
+/* mobile pinned result */
+.pin{display:none}
+@media (max-width:960px){
+  .pin{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--navy-900);color:#fff;border-top:1px solid var(--navy-600);
+    justify-content:space-between;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+  .pin .l{font-size:12px;color:#B6C2D4;line-height:1.3}
+  .pin .v{font-family:var(--display);font-weight:800;font-size:22px;color:var(--gold)}
+}
+
+/* report overlay */
+.rep-ov{position:fixed;inset:0;z-index:50;background:rgba(10,22,40,.78);overflow:auto;padding:16px;display:none}
+.rep-ov.open{display:block}
+.rep-wrap{max-width:860px;margin:0 auto}
+.rep-tool{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:12px}
+.rbtn{font-family:var(--display);font-weight:700;font-size:14px;background:#fff;color:#0A1628;border:0;padding:10px 16px;border-radius:8px;cursor:pointer}
+.rbtn.gold{background:#E8B64A}
+.rbtn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.rbtn:hover{filter:brightness(1.05)}
+.rep-msg{color:#DCE4F0;font-size:13px;min-height:20px;margin:0 0 10px;text-align:right}
+footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer.site .wrap{padding-block:20px 28px}
+
+/* ---- landing + lead gate ---- */
+[hidden]{display:none!important}
+.lp-hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:start;padding-block:40px 44px}
+@media (max-width:960px){.lp-hero .wrap{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:28px 32px}}
+.lp-hero h1{font-size:clamp(28px,5vw,46px);font-weight:800;color:#fff}
+.lp-hero h1 em{font-style:normal;color:var(--gold)}
+.lp-copy{display:grid;gap:14px}
+.lp-copy p{margin:0;font-size:18px;color:#DCE4F0;max-width:58ch}
+.lp-bul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.lp-bul li{position:relative;padding-left:26px;color:#fff;font-weight:600}
+.lp-bul li::before{content:"";position:absolute;left:0;top:.55em;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.lead-card{background:#fff;color:#0A1628;border-radius:14px;padding:24px;display:grid;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.lead-card h2{font-size:22px;color:#0A1628}
+.lead-card p{margin:0;color:#4A5568;font-size:15px}
+.lead-card .lf-row{display:grid;gap:6px}
+.lead-card label{font-weight:700;font-size:14px;color:#0A1628}
+.lead-card input[type=text],.lead-card input[type=email],.lead-card input[type=tel]{width:100%;padding:12px 14px;font:inherit;font-size:16px;border:1.5px solid #B8C3D3;border-radius:8px;background:#fff;color:#0A1628}
+.lead-card input:focus-visible{outline:3px solid #0A1628;outline-offset:1px}
+.lead-card .err{color:#C53030;font-size:13px;font-weight:600;min-height:0}
+.lead-card .consent{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:13px;color:#4A5568;line-height:1.5}
+.lead-card .consent input{width:20px;height:20px;margin:2px 0 0;accent-color:#1B3A6B}
+.lead-card .consent a,.lead-card .fine a{color:#1B3A6B;font-weight:700}
+.lead-card .fine{font-size:12px;color:#4A5568}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lbtn{display:inline-flex;justify-content:center;align-items:center;text-align:center;font-family:var(--display);font-weight:700;font-size:16px;background:var(--gold);color:var(--on-gold);border:0;text-decoration:none;padding:14px 22px;border-radius:8px;cursor:pointer;width:100%}
+.lbtn:hover{filter:brightness(1.06)}
+.lbtn[disabled]{opacity:.65;cursor:progress}
+.lbtn2{display:inline-flex;justify-content:center;align-items:center;text-align:center;font-family:var(--display);font-weight:700;font-size:15px;background:transparent;color:#0A1628;border:1.5px solid #0A1628;text-decoration:none;padding:12px 20px;border-radius:8px;width:100%}
+.lbtn2:hover{background:#F5F7FA}
+.done-actions{display:grid;gap:10px}
+.lp-sec{padding-block:44px 8px}
+.lp-sec h2{font-size:clamp(22px,3.5vw,30px);margin-bottom:8px}
+.lp-sec .lead{color:var(--muted);max-width:72ch;margin:0 0 20px}
+.lp-grid{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:960px){.lp-grid{grid-template-columns:minmax(0,1fr)}}
+.lp-card{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:6px;align-content:start}
+.lp-card h3{font-size:18px}
+.lp-card p{margin:0;color:var(--muted);font-size:15px}
+.lp-card .code{font-family:var(--display);font-weight:800;font-size:26px;color:var(--ink)}
+.lp-note{margin-top:14px;font-size:14px;color:var(--muted)}
+.lp-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:960px){.lp-split{grid-template-columns:minmax(0,1fr)}}
+.locked{text-align:center;justify-items:center}
+.locked p{margin:0;color:var(--muted);max-width:56ch}
+.locked .lbtn{width:auto;min-width:240px}
+.links-foot a{color:inherit;font-weight:700}
+
+/* ---- funnel landing ---- */
+.fn-eyebrow{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.fn-hero-img,.fn-split img,.fn-step img,.fn-video video{height:auto}
+@media (max-width:960px){.fn-hero-img{display:none}}
+.fn-hero-img{width:100%;max-width:280px;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);display:block}
+.fn-sec{padding-block:56px 8px}
+.fn-sec h2{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:0 0 10px}
+.fn-sec .lead{color:var(--muted);font-size:18px;max-width:64ch;margin:0 0 24px}
+.fn-center{text-align:center}.fn-center .lead{margin-inline:auto}
+.fn-video{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;align-items:center}
+@media (max-width:820px){.fn-video{grid-template-columns:minmax(0,1fr);justify-items:center}}
+.fn-video video{width:100%;max-width:340px;border-radius:16px;background:#0A1628;display:block;box-shadow:0 12px 32px rgba(10,22,40,.25)}
+.fn-video ul{margin:14px 0 20px;padding:0;list-style:none;display:grid;gap:10px}
+.fn-video li{position:relative;padding-left:28px;font-weight:600}
+.fn-video li::before{content:"";position:absolute;left:0;top:.5em;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.fn-btn{display:inline-flex;justify-content:center;align-items:center;font-family:var(--display);font-weight:800;font-size:17px;background:var(--gold);color:#0A1628;text-decoration:none;padding:16px 28px;border-radius:10px;border:0;cursor:pointer}
+.fn-btn:hover{filter:brightness(1.06)}
+.fn-btn2{display:inline-flex;align-items:center;font-family:var(--display);font-weight:700;font-size:15px;color:inherit;text-decoration:underline;text-underline-offset:3px;margin-left:16px}
+.fn-whatif{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.fn-whatif{grid-template-columns:minmax(0,1fr)}}
+.fn-wi{background:var(--raised);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:22px}
+.fn-wi .q{font-family:var(--display);font-weight:800;font-size:20px;line-height:1.3;margin:0 0 8px;color:var(--ink)}
+.fn-wi p{margin:0;color:var(--muted)}
+.fn-band{background:#0A1628;color:#fff;margin-top:56px;padding-block:48px}
+.fn-band h2{color:#fff;font-size:clamp(24px,4vw,34px);margin:0 0 10px}
+.fn-band p{color:#DCE4F0;font-size:18px;margin:0 0 14px;max-width:58ch}
+.fn-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center}
+@media (max-width:820px){.fn-split{grid-template-columns:minmax(0,1fr);gap:24px}}
+.fn-split img{width:100%;border-radius:16px;display:block;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.fn-steps{display:grid;gap:28px}
+.fn-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.fn-step:nth-child(even) .fn-step-img{order:2}
+@media (max-width:820px){.fn-step{grid-template-columns:minmax(0,1fr);gap:14px}.fn-step:nth-child(even) .fn-step-img{order:0}}
+.fn-step img{width:100%;border-radius:16px;display:block;border:1px solid var(--line)}
+.fn-step .n{display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#0A1628;font-family:var(--display);font-weight:800;align-items:center;justify-content:center;margin-bottom:8px}
+.fn-step h3{font-size:22px;margin:0 0 6px}
+.fn-step p{margin:0;color:var(--muted);font-size:17px}
+.fn-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.fn-benefits{grid-template-columns:minmax(0,1fr)}}
+.fn-ben{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:20px}
+.fn-ben h3{font-size:18px;margin:0 0 6px}.fn-ben p{margin:0;color:var(--muted);font-size:15px}
+.fn-codes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:8px}
+@media (max-width:760px){.fn-codes{grid-template-columns:minmax(0,1fr)}}
+.fn-code{background:#0D1F3C;color:#fff;border-radius:12px;padding:18px}
+.fn-code b{display:block;font-family:var(--display);font-size:26px;color:var(--gold)}
+.fn-code span{color:#DCE4F0;font-size:15px}
+.fn-fine{font-size:13px;color:var(--muted);margin-top:14px;max-width:80ch}
+.fn-final{background:#0A1628;color:#fff;border-radius:16px;padding:36px;text-align:center;display:grid;gap:14px;justify-items:center}
+.fn-final h2{color:#fff;margin:0;font-size:clamp(24px,4vw,32px)}
+.fn-final p{margin:0;color:#DCE4F0;max-width:56ch;font-size:17px}
+.fn-sticky{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0A1628;padding:10px 14px;display:none;box-shadow:0 -6px 20px rgba(0,0,0,.3)}
+.fn-sticky .fn-btn{width:100%;padding:14px}
+@media (max-width:820px){.fn-sticky.on{display:block}}
+</style>
+
+<header class="hero lp-hero">
+  <div class="wrap">
+    <div class="lp-copy">
+      <div class="fn-eyebrow">Active SOS Connect &middot; Chiropractic and pain practices</div>
+      <h1>What if your practice never let a patient <em>slip between visits</em>?</h1>
+      <p>Meet Ally, your team's sidekick for connected care. Connect keeps patients engaged, records the live call and the time behind it, and gives your billing team clear records for RTM.</p>
+      <ul class="lp-bul">
+        <li>See what RTM could return for your own patient count</li>
+        <li>Watch how Connect works in 30 seconds</li>
+        <li>Get a PDF overview of RTM and Connect</li>
+      </ul>
+      <img class="fn-hero-img" src="assets/ally-hero.jpg" alt="Ally, the Active SOS Connect mascot, waving and holding a tablet" width="668" height="772">
+    </div>
+
+    <div id="gateCol">
+      <form class="lead-card" id="leadForm" novalidate aria-labelledby="h-lead">
+        <h2 id="h-lead">Get instant access</h2>
+        <p>Unlock the RTM reimbursement calculator and get the PDF overview of RTM and Connect. Takes about 20 seconds.</p>
+        <div class="lf-row"><label for="lf-name">Your name</label><input id="lf-name" name="name" type="text" autocomplete="name" required><div class="err" id="e-name" role="alert"></div></div>
+        <div class="lf-row"><label for="lf-email">Email</label><input id="lf-email" name="email" type="email" autocomplete="email" inputmode="email" required><div class="err" id="e-email" role="alert"></div></div>
+        <div class="lf-row"><label for="lf-phone">Mobile phone</label><input id="lf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required><div class="err" id="e-phone" role="alert"></div></div>
+        <div class="hp" aria-hidden="true"><label>Website<input id="lf-website" name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <label class="consent" for="lf-consent"><input id="lf-consent" name="consent" type="checkbox" required><span id="consentText">I agree that Active SOS may contact me by email, phone call and text message about RTM, RPM and Connect, including with automated technology. Message frequency varies. Message and data rates may apply. Reply STOP to opt out of texts. Consent is not a condition of any purchase. See our <a href="https://www.activesos.com/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://www.activesos.com/terms-and-conditions.html" target="_blank" rel="noopener">Terms</a>.</span></label>
+        <div class="err" id="e-consent" role="alert"></div>
+        <button class="lbtn" id="leadBtn" type="submit">Unlock the calculator</button>
+        <div class="err" id="leadMsg" role="alert"></div>
+        <p class="fine">We use your details to send the files you asked for and to follow up. We do not sell your information.</p>
+      </form>
+
+      <div class="lead-card" id="leadDone" hidden>
+        <h2>You're in</h2>
+        <p>The calculator is unlocked below. Your PDF overview is ready, and you can book time with us any time.</p>
+        <div class="done-actions">
+          <a class="lbtn" id="goCalc" href="#calcMain">Open the calculator</a>
+          <a class="lbtn2" id="pdfLink" href="/Active-SOS-Connect-RTM-RPM-Overview.pdf" download>Download the PDF overview</a>
+          <a class="lbtn2" href="https://calendly.com/david-zink-activesos/rtm-rpm-discussion" target="_blank" rel="noopener">Book a demo</a>
+          <a class="lbtn2" href="https://www.activesos.com/connect" target="_blank" rel="noopener">See Connect features</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="fn-sec" aria-labelledby="h-vid">
+  <div class="wrap">
+    <div class="fn-video">
+      <video controls playsinline preload="none" poster="assets/ally-poster.jpg" aria-label="Meet Ally, 30 second introduction">
+        <source src="assets/ally-intro.mp4" type="video/mp4">
+        Your browser can't play this video.
+      </video>
+      <div>
+        <h2 id="h-vid">Meet Ally in 30 seconds</h2>
+        <p class="lead" style="margin-bottom:0">Ally is your team's sidekick for connected care. See how it keeps messages organized and helps document eligible care.</p>
+        <ul>
+          <li>One queue for messages, follow-ups and to-dos</li>
+          <li>Activity and staff time tracked as the work happens</li>
+          <li>Helps everyone on your team do what they do best</li>
+        </ul>
+        <a class="fn-btn go-form" href="#gateCol">Get the calculator and PDF</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fn-sec" aria-labelledby="h-wi">
+  <div class="wrap">
+    <h2 id="h-wi">What if your practice could...</h2>
+    <p class="lead">Your team already does the work between visits. Connect gives it a home.</p>
+    <div class="fn-whatif">
+      <div class="fn-wi"><p class="q">What if your practice is already doing the work, but isn't documenting it?</p><p>Texts, calls and follow-ups between visits are real work. Connect helps you record them in a form your billing team can review.</p></div>
+      <div class="fn-wi"><p class="q">What if every contact between appointments is money you aren't collecting?</p><p>When a contact is documented and the patient is eligible, it can count toward RTM. Payer rules apply, and the calculator shows what that could look like for you.</p></div>
+      <div class="fn-wi"><p class="q">What if more contact, and a reason to stay connected, led to better care?</p><p>Patients who hear from you between visits have a reason to stay engaged with their plan. Engaged patients are easier to help.</p></div>
+      <div class="fn-wi"><p class="q">What if follow-ups stopped slipping?</p><p>Every patient message, follow-up and to-do lands in one portal queue, so nothing waits in someone's inbox.</p></div>
+      <div class="fn-wi"><p class="q">What if patients could just text you?</p><p>Patients text your practice number and your staff reply from the portal. No app download is needed to get started. The app is optional.</p></div>
+      <div class="fn-wi"><p class="q">What if month-end started with a summary, not a scramble?</p><p>A monthly summary shows who was reached and what time was logged, so billing-ready records are ready for review.</p></div>
+    </div>
+    <p style="margin:26px 0 0"><a class="fn-btn go-form" href="#gateCol">Show me what RTM could return</a></p>
+  </div>
+</section>
+
+<div class="fn-band">
+  <div class="wrap fn-split">
+    <div>
+      <div class="fn-eyebrow">Sound familiar?</div>
+      <h2>Your team is stretched thin.</h2>
+      <p>Patients go quiet between visits. Follow-ups slip. Time spent on care between visits never makes it into a record.</p>
+      <p>Connect was built for that gap. It doesn't add a new job to your team's day. It gives the work they already do a place to live.</p>
+    </div>
+    <img src="assets/ally-stretched.jpg" alt="A front-desk team member working at a busy desk with a phone, a laptop and stacks of paper files" loading="lazy">
+  </div>
+</div>
+
+<section class="fn-sec" aria-labelledby="h-how">
+  <div class="wrap">
+    <h2 id="h-how">How Connect works</h2>
+    <p class="lead">Three steps, built around the monthly routine.</p>
+    <div class="fn-steps">
+      <div class="fn-step">
+        <div class="fn-step-img"><img src="assets/ally-queue.jpg" alt="Ally next to a computer showing the Connect message queue" loading="lazy"></div>
+        <div><span class="n">1</span><h3>Patients reach you. Your team sees it in one queue.</h3><p>Patients text your practice. Messages, follow-ups and to-dos land in a single portal queue, sorted so your team sees what needs attention first.</p></div>
+      </div>
+      <div class="fn-step">
+        <div class="fn-step-img"><img src="assets/ally-team.jpg" alt="Ally standing on a front-desk counter while a physician and two staff members talk" loading="lazy"></div>
+        <div><span class="n">2</span><h3>Your team makes the live call.</h3><p>Staff call the patient, then log the interaction, confirm it was live and note what was discussed. Ally doesn't replace anyone. It helps everyone do what they do best.</p></div>
+      </div>
+      <div class="fn-step">
+        <div class="fn-step-img"><img src="assets/ally-summary.jpg" alt="Ally holding a clipboard beside a Monthly Summary checklist and bar chart" loading="lazy"></div>
+        <div><span class="n">3</span><h3>Time is tracked. Records are ready.</h3><p>Activity and staff time are tracked as the work happens, so billing-ready records support eligible RTM services. RTM eligibility and reimbursement depend on payer rules and documentation. Results vary.</p></div>
+      </div>
+    </div>
+    <p style="margin:30px 0 0"><a class="fn-btn go-form" href="#gateCol">Unlock the calculator</a></p>
+  </div>
+</section>
+
+<section class="fn-sec" aria-labelledby="h-ben">
+  <div class="wrap">
+    <h2 id="h-ben">What your practice gets with Connect</h2>
+    <div class="fn-benefits">
+      <div class="fn-ben"><h3>Fewer missed follow-ups</h3><p>A practice-wide to-do list and per-patient activity log keep open items in view.</p></div>
+      <div class="fn-ben"><h3>Know who needs a call this month</h3><p>A rollup shows how many patients still need a call and links straight to the list.</p></div>
+      <div class="fn-ben"><h3>Compliance-ready call records</h3><p>Structured call logging with an export for your records.</p></div>
+      <div class="fn-ben"><h3>Works for multi-provider practices</h3><p>Assign patients to providers and filter what each provider sees.</p></div>
+      <div class="fn-ben"><h3>Patients keep it simple</h3><p>Patients text your practice. The Active SOS app is optional.</p></div>
+      <div class="fn-ben"><h3>Privacy and access</h3><p>Role-based access for staff, and a business associate agreement (BAA) is available.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="fn-sec" aria-labelledby="h-rtm">
+  <div class="wrap">
+    <h2 id="h-rtm">What RTM pays for</h2>
+    <p class="lead">Remote therapeutic monitoring (RTM) covers the monthly management of a patient between visits. Three management codes apply to chiropractic and pain practices. Each month needs a documented live, two-way interaction plus the management time.</p>
+    <div class="fn-codes">
+      <div class="fn-code"><b>98979</b><span>10 to 19 minutes of management in the month</span></div>
+      <div class="fn-code"><b>98980</b><span>The first 20 minutes of management in the month</span></div>
+      <div class="fn-code"><b>98981</b><span>Each added 20 minutes, billed with 98980</span></div>
+    </div>
+    <p class="fn-fine">Payment depends on the payer, your documentation and claim acceptance. Active SOS does not bill or collect on your behalf. Confirm each payer's RTM policy before you count a patient as billable.</p>
+  </div>
+</section>
+
+<section class="fn-sec" aria-labelledby="h-rpm">
+  <div class="wrap">
+    <div class="lp-card">
+      <h2 id="h-rpm" style="font-size:22px">RPM is a separate program</h2>
+      <p>Remote physiologic monitoring (RPM) uses FDA-defined devices such as blood pressure cuffs and scales, and it has its own codes and rules. We keep it apart from RTM. This calculator covers RTM only. RPM support for Connect is in development, so ask us about timing.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fn-sec" id="calcLocked" aria-labelledby="h-locked">
+  <div class="wrap">
+    <div class="fn-final">
+      <h2 id="h-locked">Your calculator is one step away</h2>
+      <p>Enter your name, email and mobile number to model your own patient count, see the first-year view, and download the PDF overview. Want to talk it through first?</p>
+      <div>
+        <button type="button" class="fn-btn" id="lockBtn">Unlock the calculator</button>
+        <a class="fn-btn2" href="https://calendly.com/david-zink-activesos/rtm-rpm-discussion" target="_blank" rel="noopener">Book a demo</a>
+        <a class="fn-btn2" href="https://www.activesos.com/connect" target="_blank" rel="noopener">See Connect features</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="fn-sticky" id="stickyCta"><a class="fn-btn go-form" href="#gateCol">Unlock the calculator</a></div>
+<script>
+(function(){
+  function $(i){return document.getElementById(i);}
+  var sticky=$('stickyCta'), gate=$('gateCol');
+  document.querySelectorAll('.go-form').forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var f=$('leadForm');
+      var t=(f&&!f.hidden)?f:$('leadDone');
+      try{t.scrollIntoView({behavior:'smooth',block:'center'});}catch(x){location.hash='gateCol';}
+      if(f&&!f.hidden){setTimeout(function(){var n=$('lf-name'); if(n) n.focus({preventScroll:true});},400);}
+    });
+  });
+  function upd(){
+    if(!sticky) return;
+    var cm=$('calcMain'), locked=cm?cm.hidden:true, r=gate.getBoundingClientRect();
+    var formOnScreen=r.top<window.innerHeight*0.85 && r.bottom>0;
+    sticky.classList.toggle('on', locked && !formOnScreen);
+  }
+  window.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd); window.addEventListener('load',upd); setInterval(upd,600); upd();
+})();
+</script>
+
+<main class="wrap grid" id="calcMain" hidden style="display:none">
+  <div class="col" id="inputs">
+
+    <section class="card quick" aria-labelledby="h-quick">
+      <h2 id="h-quick">Start here: tell us about your practice</h2>
+      <p class="sub">Choose your practice type and size, enter your patient count, then pick a scenario. The results update as you go.</p>
+      <div class="presets" id="typePresets" role="group" aria-label="Practice type"></div>
+      <div class="sumnote" id="typeNote"></div>
+      <div class="presets" id="sizePresets" role="group" aria-label="Practice size presets"></div>
+      <div class="fields" id="f-quick"></div>
+      <div class="subblock">
+        <h3 class="subh">Who can be billed</h3>
+        <p class="sub" style="margin:0">Pick a scenario to see how many of your patients can be billed under each set of assumptions.</p>
+      </div>
+      <div class="presets" id="scenPresets" role="group" aria-label="Scenario presets"></div>
+      <div class="fields" id="f-funnel"></div>
+      <div class="sumnote" id="quickAssume"></div>
+      <div class="sumnote" id="quickNote"></div>
+      <button type="button" class="chip tog" id="detailBtn" aria-expanded="false" aria-controls="detailWrap">Show detailed options &#9662;</button>
+    </section>
+
+    <div id="detailWrap" hidden class="col">
+
+    <section class="card" aria-labelledby="h-bill">
+      <h2 id="h-bill">1. Management time each month</h2>
+      <p class="sub">Of the patients enrolled, how many reach each management-time tier in a month. Each patient counts in one tier.</p>
+      <div class="fields" id="f-mgmt"></div>
+      <div class="sumnote" id="billNote"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-econ">
+      <h2 id="h-econ">2. Collections</h2>
+      <div class="fields" id="f-econ"></div>
+    </section>
+
+    </div>
+
+    <section class="card" aria-labelledby="h-code">
+      <h2 id="h-code">Billing by code, steady state</h2>
+      <div class="tw"><table id="codeTable"></table></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-ramp">
+      <h2 id="h-ramp">Your first 12 months</h2>
+      <p class="sub" id="rampSub"></p>
+      <div class="legend" aria-hidden="true">
+        <span style="--k:var(--c1)">98979 (10-19 min)</span>
+        <span style="--k:var(--c2)">98980 (first 20 min)</span>
+        <span style="--k:var(--c3)">98981 (each added 20 min)</span>
+      </div>
+      <div id="chartBox"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-sens">
+      <h2 id="h-sens">What moves the number most</h2>
+      <p class="sub">Steady-state annual collected revenue, changing only commercial coverage and clinical fit. Everything else stays as you set it.</p>
+      <div class="tw"><table id="sensTable"></table></div>
+    </section>
+
+    <details class="card assume">
+      <summary>Rates and assumptions</summary>
+      <div class="fields" style="grid-template-columns:minmax(0,1fr)">
+        <p class="sub" style="margin:0">The rates below are CY2026 Medicare national non-facility averages, used only as a benchmark. Your estimate multiplies them by the commercial payer percentage assumed above (130%), so the dollars you see are commercial estimates, not Medicare payments.</p>
+      </div>
+      <div class="rates" id="f-rates"></div>
+      <div class="notes" style="margin-top:16px" id="assumeNotes"></div>
+    </details>
+
+    <section class="card" aria-labelledby="h-notes">
+      <h2 id="h-notes">Read before you rely on this</h2>
+      <div class="notes">
+        <p>These are estimates built from your inputs and national benchmark rates for 2026. They are not a promise of payment, and Active SOS does not bill or collect on your behalf. Actual payment depends on the payer, documentation and claim acceptance.</p>
+        <p>This version models commercial and private insurance only, using the three RTM treatment management codes: 98979 (10 to 19 minutes), 98980 (first 20 minutes) and 98981 (each additional 20 minutes). Confirm each payer's RTM policy and contracted rate before counting a patient as billable.</p>
+        <p>Each code needs a documented live, two-way interaction in the month in addition to the management time. The calculator applies your live-interaction percentage to all three for that reason.</p>
+        <p>Confirm with your billing or compliance advisor how each payer applies device requirements to RTM management codes before you bill them.</p>
+        <p>Active SOS is priced as a flat subscription, never as a share of your billing or collections.</p>
+      </div>
+    </section>
+  </div>
+
+  <aside class="results" aria-label="Results">
+    <div class="panel" role="region" aria-live="polite">
+      <div>
+        <div class="lab">Estimated collected revenue, steady state per year</div>
+        <div class="big num" id="rYear">$0</div>
+      </div>
+      <div class="minis">
+        <div class="mini"><div class="v num" id="rMonth">$0</div><div class="l">Collected per month</div></div>
+        <div class="mini"><div class="v num" id="rFirst">$0</div><div class="l">Collected, first 12 months with ramp-up</div></div>
+        <div class="mini"><div class="v num" id="rBill">$0</div><div class="l">Collected per billing patient per month</div></div>
+        <div class="mini"><div class="v num" id="rPat">$0</div><div class="l">Average collected per enrolled patient per month</div></div>
+      </div>
+      <div class="funnel" id="funnel"></div>
+      <div class="actions">
+        <a class="cta" id="cta" href="https://calendly.com/david-zink-activesos/rtm-rpm-discussion" target="_blank" rel="noopener">Book a call</a>
+        <button class="btn2" id="repBtn" type="button">Create report</button>
+        <button class="btn2" id="copyBtn" type="button">Copy summary</button>
+      </div>
+      <p class="fine" id="copyMsg">Estimates only. Based on CY2026 benchmark rates for 98979, 98980 and 98981 and the assumptions you set.</p>
+    </div>
+  </aside>
+</main>
+
+<div class="pin" id="pinBar" aria-hidden="true" hidden style="display:none">
+  <div><div class="l">Est. collected revenue per year</div><div class="v num" id="pinYear">$0</div></div>
+  <div class="l" style="text-align:right"><span class="num" id="pinEnr">0</span> enrolled patients</div>
+</div>
+
+<div class="rep-ov" id="repOv" role="dialog" aria-modal="true" aria-label="Estimate report">
+  <div class="rep-wrap">
+    <div class="rep-tool">
+      <button class="rbtn gold" id="repPdf" type="button">Download PDF</button>
+      <button class="rbtn" id="repDl" type="button">Download HTML</button>
+      <button class="rbtn" id="repPng" type="button">Save as image</button>
+      <button class="rbtn" id="repCopy" type="button">Copy text summary</button>
+      <button class="rbtn ghost" id="repClose" type="button">Close</button>
+    </div>
+    <p class="rep-msg" id="repMsg" aria-live="polite"></p>
+    <div id="repHost"></div>
+  </div>
+</div>
+
+<footer class="site"><div class="wrap">Active SOS Connect &middot; Safety without surveillance. <span class="links-foot"><a href="https://www.activesos.com/connect">About Connect</a> &middot; <a href="https://calendly.com/david-zink-activesos/rtm-rpm-discussion">Book a demo</a></span> Benchmark rates are CY2026 national averages and change each year.</div></footer>
+
+<script>
+(function(){
+'use strict';
+
+// ---------- data ----------
+var SCEN={
+  Conservative:{covered:60,fit:80,enroll:80,m10:5,m20:20,m40:50,m60:25,live:100,coll:80,loc:130},
+  Expected:{covered:70,fit:85,enroll:85,m10:5,m20:20,m40:50,m60:25,live:100,coll:85,loc:130},
+  Optimistic:{covered:80,fit:85,enroll:85,m10:5,m20:20,m40:50,m60:25,live:100,coll:92,loc:130}
+};
+var SIZES={
+  'Solo provider':{providers:1,patients:350},
+  'Small group':{providers:3,patients:900},
+  'Multi-provider':{providers:8,patients:3000},
+  'Large clinic':{providers:20,patients:8000}
+};
+var S={type:'Chiropractic',providers:3,patients:900,covered:70,fit:85,enroll:85,m10:5,m20:20,m40:50,m60:25,live:100,coll:85,
+  ramp:2,loc:130,wage:0,sub:0};
+var R={c98979:26.39,c98980:54.11,c98981:41.42};
+var RATE_LABELS=[
+  ['c98979','98979 Management, 10-19 min'],['c98980','98980 Management, first 20 min'],['c98981','98981 Each added 20 min']
+];
+var STAFF_MIN={m10:15,m20:30,m40:50,m60:70,none:8};
+
+var QUICK=[
+  {k:'providers',l:'Providers in the practice',min:1,max:100,step:1,kind:'int',hint:'Doctors and other billing providers.'},
+  {k:'patients',l:'Active patients',min:0,max:50000,step:10,kind:'int',hint:'Patients seen in the last 12 months.',slider:false}];
+var FIELDS={
+ 'f-funnel':[
+  {k:'covered',l:'% of active patients with commercial or private insurance that reimburses RTM',min:0,max:100,step:1,kind:'pct',hint:'Commercial and private payers only. Medicare patients are not counted.',ro:true},
+  {k:'fit',l:'% of those who are clinically appropriate for monitoring',min:0,max:100,step:1,kind:'pct',hint:'Patients on a plan of care where RTM makes sense.',ro:true},
+  {k:'enroll',l:'% of those who enroll and stay engaged',min:0,max:100,step:1,kind:'pct',hint:'Patients who agree and complete setup. They can text your practice, and the app is optional.',ro:true}],
+ 'f-mgmt':[
+  {k:'m10',l:'% of enrolled patients at 10 to 19 management minutes',min:0,max:100,step:1,kind:'pct',hint:'Bills 98979.',grp:'mgmt',ro:true},
+  {k:'m20',l:'% of enrolled patients at 20 to 39 minutes',min:0,max:100,step:1,kind:'pct',hint:'Bills 98980.',grp:'mgmt',ro:true},
+  {k:'m40',l:'% of enrolled patients at 40 to 59 minutes',min:0,max:100,step:1,kind:'pct',hint:'Bills 98980 plus one 98981.',grp:'mgmt',ro:true},
+  {k:'m60',l:'% of enrolled patients at 60 or more minutes',min:0,max:100,step:1,kind:'pct',hint:'Bills 98980 plus two 98981.',grp:'mgmt',ro:true},
+  {k:'live',l:'% of those with a documented live interaction',min:0,max:100,step:1,kind:'pct',hint:'A live call or video visit in the month is required to bill any of the three codes.',ro:true}],
+ 'f-econ':[
+  {k:'coll',l:'Share of allowed amount you collect',min:50,max:100,step:1,kind:'pct',hint:'Covers denials, write-offs and unpaid patient cost share.'}]
+};
+
+// ---------- math ----------
+function calc(over){
+  var s=Object.assign({},S,over||{});
+  var r=R, loc=s.loc/100, coll=s.coll/100;
+  var E=s.patients*(s.covered/100)*(s.fit/100)*(s.enroll/100);
+  function month(Ef){
+    var m10=s.m10/100,m20=s.m20/100,m40=s.m40/100,m60=s.m60/100,live=s.live/100;
+    var u={c98979:Ef*m10*live,c98980:Ef*(m20+m40+m60)*live,c98981:Ef*(m40+2*m60)*live};
+    var lines={},gross=0;
+    Object.keys(u).forEach(function(k){var g=u[k]*r[k]*loc;lines[k]={units:u[k],gross:g,coll:g*coll};gross+=g;});
+    var none=Math.max(0,1-(m10+m20+m40+m60));
+    var hours=Ef*(m10*STAFF_MIN.m10+m20*STAFF_MIN.m20+m40*STAFF_MIN.m40+m60*STAFF_MIN.m60+none*STAFF_MIN.none)/60;
+    var staff=hours*s.wage, subc=s.sub*s.providers;
+    var billing=Ef*(m10+m20+m40+m60)*live;
+    return {lines:lines,gross:gross,coll:gross*coll,hours:hours,staff:staff,subc:subc,billing:billing,net:gross*coll-staff-subc};
+  }
+  var steady=month(E);
+  var months=[],tot={coll:0,net:0};
+  for(var m=1;m<=12;m++){
+    var Em=E*Math.min(1,m/s.ramp);
+    var mm=month(Em); months.push(mm);
+    tot.coll+=mm.coll; tot.net+=mm.net;
+  }
+  return {s:s,E:E,steady:steady,months:months,first:tot,
+    funnel:[s.patients,s.patients*s.covered/100,s.patients*s.covered/100*s.fit/100,E]};
+}
+
+// ---------- format ----------
+var usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+var usd2=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
+var n0=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+var n1=new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+function $(id){return document.getElementById(id);}
+
+// ---------- build inputs ----------
+var inputs={};
+var COUNTS={covered:1,fit:1,enroll:1,m10:1,m20:1,m40:1,m60:1,live:1};
+function mkField(f,host,pre){
+  pre=pre||'';
+  var wrap=document.createElement('div');wrap.className='field';
+  var lab=document.createElement('label');if(!f.ro)lab.htmlFor=pre+'n-'+f.k;lab.textContent=f.l;wrap.appendChild(lab);
+  if(f.ro){
+    var rv=document.createElement('div');rv.className='rov num';rv.id=pre+'v-'+f.k;wrap.appendChild(rv);
+    if(f.hint){var rh=document.createElement('div');rh.className='hint';rh.textContent=f.hint;wrap.appendChild(rh);}
+    if(!pre&&COUNTS[f.k]){var rc=document.createElement('div');rc.className='count num';rc.id='c-'+f.k;wrap.appendChild(rc);}
+    host.appendChild(wrap);inputs[pre+f.k]={f:f,ro:rv};return;
+  }
+  var row=document.createElement('div');row.className='row';
+  var rng=null;
+  if(f.slider!==false){rng=document.createElement('input');rng.type='range';rng.id=pre+'r-'+f.k;rng.min=f.min;rng.max=f.max;rng.step=f.step;rng.setAttribute('aria-label',f.l);}
+  var num=document.createElement('input');num.type='number';num.id=pre+'n-'+f.k;num.min=f.min;num.max=f.max;num.step=f.step;num.inputMode='decimal';
+  if(rng){row.appendChild(rng);row.appendChild(num);}else{row.style.gridTemplateColumns='minmax(0,1fr)';row.appendChild(num);}
+  wrap.appendChild(row);
+  if(f.hint){var h=document.createElement('div');h.className='hint';h.textContent=f.hint+(f.kind==='pct'?'':'');wrap.appendChild(h);}
+  if(!pre&&COUNTS[f.k]){var cn=document.createElement('div');cn.className='count num';cn.id='c-'+f.k;wrap.appendChild(cn);}
+  host.appendChild(wrap);
+  inputs[pre+f.k]={f:f,rng:rng,num:num};
+  function commit(v,fromNum){
+    v=parseFloat(v); if(isNaN(v)) v=0;
+    v=Math.min(f.max,Math.max(f.min,v));
+    if(f.kind==='int'&&f.step>=1) v=Math.round(v);
+    if(f.set) f.set(v); else {S[f.k]=v; constrain(f.k,f);}
+    sync(); render();
+  }
+  if(rng) rng.addEventListener('input',function(){commit(rng.value);});
+  num.addEventListener('input',function(){ if(num.value!=='') commit(num.value,true); });
+  num.addEventListener('change',function(){ commit(num.value===''?f.min:num.value); });
+}
+function constrain(k,f){
+  var g=f.grp; if(!g) return;
+  var keys=['m10','m20','m40','m60'];
+  var sum=keys.reduce(function(a,x){return a+S[x];},0);
+  if(sum>100) S[k]=Math.max(0,S[k]-(sum-100));
+}
+function sync(skipFocus){
+  Object.keys(inputs).forEach(function(k){
+    var i=inputs[k], v=i.f.get?i.f.get():S[i.f.k];
+    if(i.ro){i.ro.textContent=v+'%';return;}
+    if(i.rng) i.rng.value=v;
+    if(document.activeElement!==i.num||v!==parseFloat(i.num.value)) i.num.value=v;
+  });
+}
+Object.keys(FIELDS).forEach(function(h){FIELDS[h].forEach(function(f){mkField(f,$(h));});});
+QUICK.forEach(function(f){mkField(f,$('f-quick'),'q-');});
+$('detailBtn').addEventListener('click',function(){
+  var w=$('detailWrap'),open=w.hasAttribute('hidden');
+  if(open) w.removeAttribute('hidden'); else w.setAttribute('hidden','');
+  this.setAttribute('aria-expanded',open?'true':'false');
+  this.innerHTML=open?'Hide detailed options &#9652;':'Show detailed options &#9662;';
+});
+
+// rates
+RATE_LABELS.forEach(function(p){
+  var w=document.createElement('div');w.className='field';
+  var l=document.createElement('label');l.htmlFor='rate-'+p[0];l.textContent=p[1];
+  var n=document.createElement('input');n.type='number';n.id='rate-'+p[0];n.min=0;n.step=0.01;n.value=R[p[0]];n.inputMode='decimal';
+  n.addEventListener('input',function(){var v=parseFloat(n.value);R[p[0]]=isNaN(v)?0:Math.max(0,v);render();});
+  w.appendChild(l);w.appendChild(n);$('f-rates').appendChild(w);
+});
+$('assumeNotes').innerHTML=
+ '<p>Enrolled patients = active patients &times; commercial coverage &times; clinical fit &times; enrollment. Each enrolled patient falls in one management-time tier for the month, or in none.</p>'+
+ '<p>10 to 19 minutes bills 98979. 20 to 39 minutes bills 98980. 40 to 59 minutes bills 98980 plus one 98981. 60 or more minutes bills 98980 plus two 98981. Only the share with a documented live interaction bills.</p>'+
+ '';
+
+// practice type
+(function(){
+  var host=$('typePresets'), note=$('typeNote');
+  [['Chiropractic',true],['Pain management',true],['Other medical (RPM)',false]].forEach(function(t){
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t[0]+(t[1]?'':' \u00b7 coming soon');
+    b.setAttribute('aria-pressed',t[0]==='Chiropractic'?'true':'false');
+    if(!t[1]){b.disabled=true;b.style.opacity='.55';b.style.cursor='not-allowed';b.title='RPM with an FDA-regulated device is being built next.';}
+    b.addEventListener('click',function(){S.type=t[0];Array.prototype.forEach.call(host.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false');});render();});
+    host.appendChild(b);
+  });
+  note.textContent='Chiropractic and pain practices bill three RTM management codes: 98979, 98980 and 98981. Other medical practices will use RPM codes with an FDA-regulated device. That version is next.';
+})();
+
+// presets
+function mkChips(host,obj,onPick,aria){
+  Object.keys(obj).forEach(function(name){
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=name;b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){onPick(obj[name]);
+      Array.prototype.forEach.call(host.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false');});
+      sync();render();});
+    host.appendChild(b);
+  });
+}
+mkChips($('sizePresets'),SIZES,function(v){S.providers=v.providers;S.patients=v.patients;});
+mkChips($('scenPresets'),SCEN,function(v){Object.assign(S,v);});
+$('scenPresets').children[1].setAttribute('aria-pressed','true');
+$('sizePresets').children[1].setAttribute('aria-pressed','true');
+
+// ---------- render ----------
+var lastText='';
+function niceMax(v){
+  if(v<=0) return 1000;
+  var p=Math.pow(10,Math.floor(Math.log10(v))), f=v/p;
+  var n=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10;
+  return n*p;
+}
+function chart(res){
+  var W=720,H=300,L=64,T=14,B=30,Rr=8,pw=W-L-Rr,ph=H-T-B;
+  var mx=niceMax(Math.max.apply(null,res.months.map(function(m){return m.coll;})));
+  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Collected revenue by month for the first 12 months, stacked by code group">';
+  svg+='<g class="grid">';
+  for(var i=0;i<=4;i++){
+    var v=mx*i/4,y=T+ph-ph*i/4;
+    svg+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'"/>';
+    svg+='<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+usd.format(v)+'</text>';
+  }
+  svg+='</g>';
+  var bw=pw/12, g=bw*0.22;
+  res.months.forEach(function(m,idx){
+    var x=L+idx*bw+g/2, w=bw-g, y=T+ph, parts=[[m.lines.c98979.coll,'var(--c1)'],[m.lines.c98980.coll,'var(--c2)'],[m.lines.c98981.coll,'var(--c3)']];
+    parts.forEach(function(p){
+      var h=ph*p[0]/mx; if(h<=0) return; y-=h;
+      svg+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+p[1]+'"/>';
+    });
+    svg+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle">M'+(idx+1)+'</text>';
+  });
+  return svg+'</svg>';
+}
+function render(){
+  var res=calc(), st=res.steady, s=res.s;
+  var netY=st.net*12;
+  var out={
+    rYear:usd.format(netY), rMonth:usd.format(st.coll), rFirst:usd.format(res.first.net),
+    rBill:st.billing>0?usd.format(st.coll/st.billing):'$0', rPat:res.E>0?usd.format(st.coll/res.E):'$0',
+    pinYear:usd.format(netY), pinEnr:n0.format(res.E)
+  };
+  Object.keys(out).forEach(function(id){$(id).textContent=out[id];});
+
+  var A=s.patients, c1=A*s.covered/100, c2=c1*s.fit/100, c3=res.E, tiered=c3*(s.m10+s.m20+s.m40+s.m60)/100;
+  var ct={covered:'= '+n0.format(c1)+' of '+n0.format(A)+' active patients',fit:'= '+n0.format(c2)+' of '+n0.format(c1)+' covered patients',
+    enroll:'= '+n0.format(c3)+' of '+n0.format(c2)+' appropriate patients',
+    m10:'= '+n0.format(c3*s.m10/100)+' of '+n0.format(c3)+' enrolled patients',m20:'= '+n0.format(c3*s.m20/100)+' of '+n0.format(c3)+' enrolled patients',
+    m40:'= '+n0.format(c3*s.m40/100)+' of '+n0.format(c3)+' enrolled patients',m60:'= '+n0.format(c3*s.m60/100)+' of '+n0.format(c3)+' enrolled patients',
+    live:'= '+n0.format(st.billing)+' of '+n0.format(tiered)+' patients in a tier'};
+  Object.keys(ct).forEach(function(k){var e=$('c-'+k); if(e) e.textContent=ct[k];});
+  $('quickAssume').innerHTML='<b>Assumptions used</b><ul>'+
+    '<li>'+s.covered+'% of patients have insurance that pays for RTM</li>'+
+    '<li>'+s.fit+'% of those are clinically appropriate and '+s.enroll+'% enroll and stay engaged</li>'+
+    '<li>'+(s.m40+s.m60)+'% of enrolled patients have significant alerts (40+ management minutes)</li>'+
+    '<li>'+(s.live>=100?'Every billing patient gets their monthly live call':s.live+'% of patients get their monthly live call')+'</li>'+
+    '<li>Payers pay '+s.loc+'% of the Medicare benchmark</li>'+
+    '<li>Full enrollment is reached in '+s.ramp+' month'+(s.ramp>1?'s':'')+'</li></ul>'+
+    '<p class="cav"><a href="https://calendly.com/david-zink-activesos/rtm-rpm-discussion" target="_blank" rel="noopener">Contact us</a> for a more customized analysis. You can also go to &ldquo;Show detailed options&rdquo; below for management-time and collection details.</p>';
+  $('quickNote').textContent='That works out to about '+n0.format(res.E)+' enrolled patients, '+n0.format(res.E*(s.m40+s.m60)/100)+' of them with significant alerts, and '+n0.format(st.billing)+' billing each month once enrollment is full (month '+s.ramp+').';
+  // funnel
+  var names=['Active patients','Commercial payer reimburses RTM','Clinically appropriate','Enrolled and engaged'];
+  var fh='';
+  res.funnel.forEach(function(v,i){
+    var pct=res.funnel[0]>0?v/res.funnel[0]*100:0;
+    fh+='<div class="fl"><div class="t"><span>'+names[i]+'</span><b class="num">'+n0.format(v)+'</b></div><div class="bar"><i style="width:'+Math.max(pct,v>0?1.5:0).toFixed(1)+'%"></i></div></div>';
+  });
+  $('funnel').innerHTML=fh;
+
+  // code table
+  var order=[['c98979','98979','Management, 10-19 min with a live interaction'],['c98980','98980','Management, first 20 min with a live interaction'],
+    ['c98981','98981','Management, each added 20 min']];
+  var th='<thead><tr><th>Code</th><th>What it covers</th><th>Units per month</th><th>Rate</th><th>Collected per month</th></tr></thead><tbody>';
+  order.forEach(function(o){var l=st.lines[o[0]];
+    th+='<tr><td class="code">'+o[1]+'</td><td class="desc">'+o[2]+'</td><td class="num">'+n1.format(l.units)+'</td><td class="num">'+usd2.format(R[o[0]]*s.loc/100)+'</td><td class="num">'+usd.format(l.coll)+'</td></tr>';});
+  th+='</tbody><tfoot><tr><td colspan="4">Collected revenue</td><td class="num">'+usd.format(st.coll)+'</td></tr>'+
+      '</tfoot>';
+  $('codeTable').innerHTML=th;
+
+  // notes
+  $('billNote').textContent=n0.format(st.billing)+' of '+n0.format(res.E)+' enrolled patients bill at least one code each month. '+n0.format(Math.max(0,100-s.m10-s.m20-s.m40-s.m60))+'% log under 10 minutes and bill nothing.';
+
+  // chart
+  $('rampSub').textContent='Enrollment builds over '+s.ramp+' month'+(s.ramp>1?'s':'')+'. Collected revenue over 12 months: '+usd.format(res.first.coll)+'.';
+  $('chartBox').innerHTML=chart(res);
+
+  // sensitivity
+  var covs=[20,35,50,70], fits=[20,40,60,80];
+  var sh='<thead><tr><th>Clinical fit &darr; &nbsp; Commercial coverage &rarr;</th>'+covs.map(function(c){return '<th>'+c+'%</th>';}).join('')+'</tr></thead><tbody>';
+  fits.forEach(function(f){
+    sh+='<tr><td class="code">'+f+'% appropriate</td>'+covs.map(function(c){
+      var r2=calc({covered:c,fit:f}); return '<td class="num">'+usd.format(r2.steady.coll*12)+'</td>';}).join('')+'</tr>';
+  });
+  $('sensTable').innerHTML=sh+'</tbody>';
+
+  lastText='Active SOS Connect RTM estimate: '+s.type+', codes 98979, 98980, 98981 (CY2026 benchmark rates, commercial payers)\n'+
+   'Practice: '+n0.format(s.providers)+' provider(s), '+n0.format(s.patients)+' active patients\n'+
+   'Enrolled and engaged: '+n0.format(res.E)+' patients ('+s.covered+'% commercial coverage x '+s.fit+'% appropriate x '+s.enroll+'% enrolled)\n'+
+   'Collected per month: '+usd.format(st.coll)+'\n'+
+   'Collected revenue per year, steady state: '+usd.format(netY)+'\n'+
+   'Collected, first 12 months with ramp-up: '+usd.format(res.first.net)+'\n'+
+   'Estimates only. Not a guarantee of payment. Confirm each payer\'s RTM policy and device requirements.';
+}
+$('copyBtn').addEventListener('click',function(){
+  var msg=$('copyMsg');
+  function done(ok){msg.textContent=ok?'Summary copied to your clipboard.':'Copy was blocked. Select the figures above to copy them by hand.';}
+  try{navigator.clipboard.writeText(lastText).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}
+});
+
+
+// ---------- report ----------
+var BOOK_URL='https://calendly.com/david-zink-activesos/rtm-rpm-discussion';
+var REPORT_CSS=[
+'.report{--c1:#1B3A6B;--c2:#E8B64A;--c3:#7B93BD;background:#fff;color:#0A1628;font-family:"Open Sans","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.55;border-radius:12px;overflow:hidden;width:100%;max-width:820px;margin:0 auto}',
+'.report *{box-sizing:border-box}',
+'.report h2,.report h3{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;margin:0;line-height:1.2}',
+'.rp-head{background:#0A1628;color:#fff;padding:26px 28px}',
+'.rp-eye{font-family:Montserrat,Arial,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#B6C2D4}',
+'.rp-head h2{font-size:26px;font-weight:800;margin:6px 0 6px}',
+'.rp-head h2 em{font-style:normal;color:#E8B64A}',
+'.rp-meta{color:#DCE4F0;font-size:13.5px}',
+'.rp-badge{display:inline-block;margin-left:6px;background:#E8B64A;color:#0A1628;font-family:Montserrat,Arial,sans-serif;font-weight:700;font-size:11px;padding:2px 9px;border-radius:99px;vertical-align:1px}',
+'.rp-body{padding:24px 28px 28px;display:grid;gap:22px}',
+'.rp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}',
+'.rp-kpi{border:1px solid #D9E0EA;border-radius:10px;padding:12px 14px;background:#F5F7FA}',
+'.rp-kpi.hero{background:#0D1F3C;border-color:#0D1F3C;color:#fff}',
+'.rp-kpi .v{font-family:Montserrat,Arial,sans-serif;font-weight:800;font-size:22px;line-height:1.1}',
+'.rp-kpi.hero .v{color:#E8B64A}',
+'.rp-kpi .l{font-size:11.5px;color:#4A5568;line-height:1.35;margin-top:4px}',
+'.rp-kpi.hero .l{color:#B6C2D4}',
+'.report h3{font-size:15px;font-weight:800;color:#0A1628;border-bottom:2px solid #E8B64A;padding-bottom:5px;display:inline-block}',
+'.report p{margin:6px 0 0}',
+'.rp-sec .note{color:#4A5568;font-size:12.5px}',
+'.report table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:8px}',
+'.report th{font-family:Montserrat,Arial,sans-serif;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;text-align:right;color:#4A5568;padding:6px 8px;border-bottom:2px solid #D9E0EA}',
+'.report td{padding:6px 8px;border-bottom:1px solid #E6EBF2;text-align:right}',
+'.report th:first-child,.report td:first-child{text-align:left}',
+'.report td.chg{color:#7A5212;font-weight:700}',
+'.report tr.tot td{font-weight:800;background:#F5F7FA}',
+'.report svg text{font-family:"Open Sans",Arial,sans-serif}',
+'.rp-caveats{margin:8px 0 0;padding:0 0 0 18px;display:grid;gap:6px}',
+'.rp-caveats li{padding-left:2px}',
+'.rp-warn{background:#FFFBEB;border:1px solid #F6E05E;color:#7A5212;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px}',
+'.rp-foot{border-top:1px solid #D9E0EA;padding-top:14px;color:#4A5568;font-size:11.5px;display:grid;gap:6px}',
+'.rp-foot a{color:#1B3A6B;font-weight:700}',
+'@media (max-width:640px){.rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-body,.rp-head{padding-left:18px;padding-right:18px}}'
+].join('\n');
+(function(){var st=document.createElement('style');st.id='reportCss';st.textContent=REPORT_CSS;document.head.appendChild(st);})();
+
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function scenName(){
+  var keys=Object.keys(SCEN.Expected);
+  for(var n in SCEN){var ok=keys.every(function(k){return S[k]===SCEN[n][k];}); if(ok) return n;}
+  return 'Custom';
+}
+var DRIVERS=[
+ {k:'covered',l:'Commercial coverage that reimburses RTM',cap:100},
+ {k:'fit',l:'Patients clinically appropriate',cap:100},
+ {k:'enroll',l:'Patients who enroll and engage',cap:100},
+ {k:'patients',l:'Active patients',cap:1e9},
+ {k:'loc',l:'Commercial payer rate vs Medicare benchmark',cap:400},
+ {k:'coll',l:'Share of allowed amount collected',cap:100},
+ {k:'live',l:'Patients with a documented live interaction',cap:100},
+ {k:'mix',l:'Patients reaching 20+ minutes a month',cap:100},
+];
+function driverRun(d,f){
+  if(d.k==='mix'){
+    var o={m20:S.m20*f,m40:S.m40*f,m60:S.m60*f}, sum=S.m10+o.m20+o.m40+o.m60;
+    if(sum>100){var k=(100-S.m10)/(o.m20+o.m40+o.m60);o.m20*=k;o.m40*=k;o.m60*=k;}
+    return calc(o);
+  }
+  var o2={};o2[d.k]=Math.min(d.cap,S[d.k]*f);return calc(o2);
+}
+function driverRows(base){
+  var rows=DRIVERS.map(function(d){
+    var lo=driverRun(d,0.8).steady.net*12, hi=driverRun(d,1.2).steady.net*12;
+    return {d:d,lo:lo,hi:hi,swing:Math.abs(hi-lo)};
+  });
+  rows.sort(function(a,b){return b.swing-a.swing;});
+  return rows;
+}
+function tornado(rows,base){
+  var W=760,rowH=30,top=26,L=300,R2=150,pw=W-L-R2,H=top+rows.length*rowH+8;
+  var mx=0;rows.forEach(function(r){mx=Math.max(mx,Math.abs(r.lo-base),Math.abs(r.hi-base));});
+  if(mx<=0)mx=1;
+  var cx=L+pw/2,sc=(pw/2)/mx;
+  var g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Effect on annual collected revenue of moving each input 20 percent down and up">';
+  g+='<text x="'+cx+'" y="14" text-anchor="middle" font-size="11" fill="#4A5568">Annual collected revenue if the input is 20% lower (gold) or 20% higher (navy)</text>';
+  rows.forEach(function(r,i){
+    var y=top+i*rowH;
+    g+='<text x="'+(L-10)+'" y="'+(y+18)+'" text-anchor="end" font-size="12" fill="#0A1628">'+esc(r.d.l)+'</text>';
+    var a=Math.min(r.lo,r.hi), b=Math.max(r.lo,r.hi);
+    [[r.lo,'#E8B64A'],[r.hi,'#1B3A6B']].forEach(function(p){
+      var x1=cx, x2=cx+(p[0]-base)*sc, x=Math.min(x1,x2), w=Math.abs(x2-x1);
+      if(w<0.5)w=0.5;
+      g+='<rect x="'+x.toFixed(1)+'" y="'+(y+(p[1]==='#E8B64A'?3:3)+(p[1]==='#E8B64A'?0:11))+'" width="'+w.toFixed(1)+'" height="10" rx="2" fill="'+p[1]+'"/>';
+    });
+    g+='<text x="'+(W-R2+10)+'" y="'+(y+18)+'" font-size="11.5" fill="#4A5568">'+usd.format(a)+' to '+usd.format(b)+'</text>';
+  });
+  g+='<line x1="'+cx+'" x2="'+cx+'" y1="'+(top-4)+'" y2="'+(H-4)+'" stroke="#0A1628" stroke-width="1.2"/>';
+  return g+'</svg>';
+}
+function buildCaveats(res,base){
+  var s=res.s,c=[];
+  var at100=calc({loc:100}).steady.net*12;
+  if(s.loc>100) c.push('You assumed commercial payers pay '+s.loc+'% of the Medicare benchmark. No reliable published commercial rate exists for these RTM codes, and some plans pay at or below Medicare. If payers pay the benchmark rate (100%), annual collected revenue would be about '+usd.format(at100)+' instead of '+usd.format(base)+'.');
+  else if(s.loc===100) c.push('Payer rates are set equal to the Medicare benchmark. Many commercial plans pay more, but RTM coverage and rates vary widely by payer, so confirm contracted rates.');
+  else c.push('You assumed commercial payers pay '+s.loc+'% of the Medicare benchmark, which is below it. Confirm contracted rates.');
+  if(s.covered>=55) c.push('You assumed '+s.covered+'% of active patients have a commercial plan that reimburses RTM. Many plans do not cover RTM management codes, so verify each payer before counting patients.');
+  if(s.live>=95) c.push('You assumed '+s.live+'% of patients in a billing tier have a documented live phone or video interaction. Each code requires one every month, and text messages do not count, so this depends on your staff making and logging the calls.');
+  if(s.m40+s.m60>=45) c.push(s.m40+s.m60+'% of enrolled patients reaching 40 or more minutes is a high-engagement assumption. Management time must be real, documented and billed only when it occurred.');
+  if(s.coll>=90) c.push('You assumed you collect '+s.coll+'% of the allowed amount. Denials, write-offs and patient cost share usually reduce this.');
+  if(s.ramp<=2) c.push('Enrollment is assumed to reach full level in '+s.ramp+' month'+(s.ramp>1?'s':'')+'. Most practices take longer.');
+  c.push('This estimate covers commercial and private insurance only and the three RTM treatment management codes (98979, 98980 and 98981). Medicare is not modeled, and chiropractors cannot bill Medicare for RTM.');
+  c.push('Rates are CY2026 Medicare national non-facility averages used as a benchmark and multiplied by your payer percentage. They change every year and vary by region.');
+  c.push('Each code requires a documented live, two-way interaction in the month. This calculator applies your live-interaction percentage but does not separately model the minimum number of days of patient data that payers may require, so patients with too few data days may not bill.');
+  c.push('How each payer applies the FDA device-definition requirement to RTM management codes is unsettled. Confirm with your billing or compliance advisor before you bill.');
+  c.push('Every figure comes from the inputs you entered and has not been checked against your records or payer contracts. This is an estimate, not a guarantee of payment, and not billing, legal or financial advice. Active SOS does not bill or collect on your behalf and is priced as a flat subscription, never a share of your billing.');
+  return c;
+}
+function reportHTML(){
+  var res=calc(), st=res.steady, s=res.s, netY=st.net*12;
+  var rows=driverRows(netY);
+  var date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  var sc=scenName();
+  var top3=rows.slice(0,3).map(function(r){return r.d.l.toLowerCase();});
+  var h='<div class="report" id="reportDoc">';
+  h+='<div class="rp-head"><div class="rp-eye">Active SOS Connect &middot; RTM reimbursement estimate</div>';
+  h+='<h2>Estimated <em>collected revenue '+usd.format(netY)+'</em> per year</h2>';
+  h+='<div class="rp-meta">'+esc(s.type)+' &middot; '+n0.format(s.providers)+' provider'+(s.providers>1?'s':'')+' &middot; '+n0.format(s.patients)+' active patients &middot; '+esc(date)+'<span class="rp-badge">'+esc(sc)+' scenario</span></div></div>';
+  h+='<div class="rp-body">';
+  h+='<div class="rp-kpis">'+
+    '<div class="rp-kpi hero"><div class="v">'+usd.format(netY)+'</div><div class="l">Collected revenue per year, steady state</div></div>'+
+    '<div class="rp-kpi"><div class="v">'+usd.format(st.coll)+'</div><div class="l">Collected per month</div></div>'+
+    '<div class="rp-kpi"><div class="v">'+n0.format(res.E)+'</div><div class="l">Enrolled and engaged patients</div></div>'+
+    '<div class="rp-kpi"><div class="v">'+usd.format(res.first.net)+'</div><div class="l">Collected, first 12 months with ramp-up</div></div></div>';
+  h+='<div class="rp-sec"><h3>Summary</h3><p>Of '+n0.format(s.patients)+' active patients, '+n0.format(res.funnel[1])+' have commercial coverage that reimburses RTM, '+n0.format(res.funnel[2])+' are clinically appropriate and '+n0.format(res.E)+' enroll and stay engaged. About '+n0.format(st.billing)+' of them reach a billing tier with a live interaction each month, collecting about '+usd.format(st.coll)+' per month.</p></div>';
+  h+='<div class="rp-sec"><h3>Billing by code, steady state</h3><table><thead><tr><th>Code</th><th>Units / month</th><th>Rate used</th><th>Collected / month</th></tr></thead><tbody>';
+  [['c98979','98979 (10-19 min)'],['c98980','98980 (first 20 min)'],['c98981','98981 (each added 20 min)']].forEach(function(o){var l=st.lines[o[0]];
+    h+='<tr><td>'+o[1]+'</td><td>'+n1.format(l.units)+'</td><td>'+usd2.format(R[o[0]]*s.loc/100)+'</td><td>'+usd.format(l.coll)+'</td></tr>';});
+  h+='<tr class="tot"><td colspan="3">Collected revenue</td><td>'+usd.format(st.coll)+'</td></tr>'+
+     '</tbody></table></div>';
+  h+='<div class="rp-sec"><h3>What drove this result</h3><p>The inputs that move your estimate most are '+top3[0]+', '+top3[1]+' and '+top3[2]+'. Each bar shows annual collected revenue when that one input is 20% lower or 20% higher with everything else unchanged. A longer bar means the estimate depends more on that assumption, so check it first.</p>'+tornado(rows,netY)+'</div>';
+  h+='<div class="rp-sec"><h3>First 12 months</h3><p class="note">Enrollment builds over '+s.ramp+' month'+(s.ramp>1?'s':'')+'. Collected revenue over 12 months: '+usd.format(res.first.coll)+'. Bars stack 98979 (navy), 98980 (gold) and 98981 (light blue).</p>'+chart(res)+'</div>';
+  // inputs
+  var E=SCEN.Expected, lab={patients:'Active patients',providers:'Providers',covered:'Commercial coverage that reimburses RTM (%)',fit:'Clinically appropriate (%)',enroll:'Enrolled and engaged (%)',
+    m10:'Reach 10-19 min (%)',m20:'Reach 20-39 min (%)',m40:'Reach 40-59 min (%)',m60:'Reach 60+ min (%)',live:'With a live interaction (%)',coll:'Share of allowed amount collected (%)',
+    loc:'Commercial payer rate vs Medicare benchmark (%)',ramp:'Months to full enrollment',wage:'Staff cost per hour ($)',sub:'Active SOS plan ($ per provider per month)'};
+  var order=['patients','providers','covered','fit','enroll','m10','m20','m40','m60','live','coll','loc','ramp'];
+  h+='<div class="rp-sec"><h3>Inputs you supplied</h3><p class="note">Values in gold differ from the Expected scenario. These are your entries and are not verified.</p><table><thead><tr><th>Input</th><th>Your value</th><th>Expected scenario</th></tr></thead><tbody>';
+  order.forEach(function(k){
+    var has=E[k]!==undefined, chg=has&&S[k]!==E[k];
+    h+='<tr><td>'+lab[k]+'</td><td class="'+(chg?'chg':'')+'">'+n0.format(S[k])+'</td><td>'+(has?n0.format(E[k]):'&mdash;')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div class="rp-sec"><h3>Caveats for this estimate</h3><ul class="rp-caveats">'+buildCaveats(res,netY).map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></div>';
+  h+='<div class="rp-foot"><div><strong>Next step:</strong> <a href="'+BOOK_URL+'">Book a call with Active SOS</a> to walk through these numbers with your own payer data.</div>'+
+     '<div>Generated '+esc(date)+' by the Active SOS Connect RTM calculator. Benchmark rates are CY2026 Medicare national averages. Estimates only.</div></div>';
+  h+='</div></div>';
+  return h;
+}
+function reportText(){
+  var res=calc(),st=res.steady,s=res.s,netY=st.net*12,rows=driverRows(netY);
+  var t='ACTIVE SOS CONNECT - RTM REIMBURSEMENT ESTIMATE ('+scenName()+' scenario)\n'+
+   s.type+', '+n0.format(s.providers)+' provider(s), '+n0.format(s.patients)+' active patients\n\n'+
+   'Collected revenue per year (steady state): '+usd.format(netY)+'\nCollected per month: '+usd.format(st.coll)+'\nEnrolled and engaged patients: '+n0.format(res.E)+'\nCollected, first 12 months with ramp-up: '+usd.format(res.first.net)+'\n\n'+
+   'Key drivers (annual collected revenue if the input is 20% lower / 20% higher):\n'+rows.slice(0,5).map(function(r){return '- '+r.d.l+': '+usd.format(r.lo)+' / '+usd.format(r.hi);}).join('\n')+'\n\n'+
+   'Caveats:\n'+buildCaveats(res,netY).map(function(c){return '- '+c;}).join('\n')+'\n\nBook a call: '+BOOK_URL;
+  return t;
+}
+function repMsg(t){$('repMsg').textContent=t;}
+function openReport(){
+  $('repHost').innerHTML=reportHTML(); repMsg('');
+  var ov=$('repOv'); ov.classList.add('open'); ov.scrollTop=0; document.body.style.overflow='hidden'; $('repClose').focus();
+}
+function closeReport(){$('repOv').classList.remove('open'); document.body.style.overflow=''; $('repBtn').focus();}
+function stamp(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function saveBlob(blob,name){
+  // In the published page the viewer must confirm the save through the downloads capability;
+  // opened as a plain file, fall back to a normal browser download.
+  var get=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(function(){return null;}):Promise.resolve(null);
+  return get.then(function(dl){
+    if(dl) return dl.save({filename:name,data:blob});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+    return {status:'saved'};
+  });
+}
+function saveFail(e,what){
+  var c=e&&e.code;
+  repMsg(c==='declined'?'Save cancelled.':c==='rate_limited'?'A save prompt is already open. Answer it, then try again.':what+' is not available here. Use Copy text summary instead.');
+}
+function reportDocument(){
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RTM reimbursement estimate</title>'+
+   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap">'+
+   '<style>body{margin:0;background:#EEF1F6;padding:24px 12px}'+REPORT_CSS+'@media print{body{background:#fff;padding:0}.report{border-radius:0;max-width:none}}</style></head><body>'+$('repHost').innerHTML+'</body></html>';
+}
+function inlineStyles(src,dst){
+  var cs=window.getComputedStyle(src), txt='';
+  for(var i=0;i<cs.length;i++){txt+=cs[i]+':'+cs.getPropertyValue(cs[i])+';';}
+  dst.setAttribute('style',txt);
+  for(var j=0;j<src.children.length;j++) inlineStyles(src.children[j],dst.children[j]);
+}
+function reportCanvas(){
+  return new Promise(function(resolve,reject){
+    var node=$('reportDoc'); if(!node){reject(new Error('no report'));return;}
+    var w=node.offsetWidth,h=node.offsetHeight,clone=node.cloneNode(true);
+    inlineStyles(node,clone); clone.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+    var xml=new XMLSerializer().serializeToString(clone);
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject x="0" y="0" width="100%" height="100%">'+xml+'</foreignObject></svg>';
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var k=2,cv=document.createElement('canvas');cv.width=w*k;cv.height=h*k;
+        var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.scale(k,k);cx.drawImage(img,0,0);
+        resolve({cv:cv,k:k,w:w,h:h});
+      }catch(e){reject(e);}
+    };
+    img.onerror=function(){reject(new Error('render'));};
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  });
+}
+function reportPng(){
+  return reportCanvas().then(function(o){return new Promise(function(res,rej){o.cv.toBlob(function(b){b?res(b):rej(new Error('blocked'));},'image/png');});});
+}
+function b64bytes(d){var b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function reportPdf(){
+  return reportCanvas().then(function(o){
+    var node=$('reportDoc'),nt=node.getBoundingClientRect().top;
+    var marks=[];Array.prototype.forEach.call(node.querySelectorAll('.rp-kpis,.rp-sec,.rp-foot'),function(e){marks.push(Math.round(e.getBoundingClientRect().top-nt));});
+    var pw=612,ph=792,pageH=Math.floor(o.w*ph/pw)-24; // css px per page, small bottom margin
+    var cuts=[0],start=0;
+    while(o.h-start>pageH){
+      var best=start+pageH;
+      marks.forEach(function(m){if(m>start+pageH*0.35&&m<=start+pageH&&(best===start+pageH||m>best)) best=m;});
+      if(best<=start) best=start+pageH;
+      cuts.push(best);start=best;
+    }
+    cuts.push(o.h);
+    var enc=new TextEncoder(),chunks=[],len=0,offs=[];
+    function put(x){var u=typeof x==='string'?enc.encode(x):x;chunks.push(u);len+=u.length;}
+    function obj(n,body){offs[n]=len;put(n+' 0 obj\n');put(body);put('\nendobj\n');}
+    var np=cuts.length-1,kids=[];
+    put('%PDF-1.4\n');
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    for(var i=0;i<np;i++)kids.push((3+i*3)+' 0 R');
+    obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+np+' >>');
+    for(var p=0;p<np;p++){
+      var y0=cuts[p],hh=cuts[p+1]-y0,pc=document.createElement('canvas');
+      pc.width=o.w*o.k;pc.height=Math.max(1,hh*o.k);
+      var c=pc.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,pc.width,pc.height);
+      c.drawImage(o.cv,0,y0*o.k,pc.width,pc.height,0,0,pc.width,pc.height);
+      var jb=b64bytes(pc.toDataURL('image/jpeg',0.92));
+      var dw=pw-0, dh=hh*pw/o.w, id=3+p*3;
+      obj(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
+      offs[id+1]=len;put((id+1)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+pc.width+' /Height '+pc.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jb.length+' >>\nstream\n');put(jb);put('\nendstream\nendobj\n');
+      var cs='q '+dw+' 0 0 '+dh.toFixed(2)+' 0 '+(ph-dh).toFixed(2)+' cm /Im0 Do Q';
+      obj(id+2,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+    }
+    var total=3+np*3,xr=len;
+    put('xref\n0 '+total+'\n0000000000 65535 f \n');
+    for(var n=1;n<total;n++)put(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+    put('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+    return new Blob(chunks,{type:'application/pdf'});
+  });
+}
+$('repBtn').addEventListener('click',openReport);
+$('repClose').addEventListener('click',closeReport);
+$('repOv').addEventListener('click',function(e){if(e.target===$('repOv'))closeReport();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('repOv').classList.contains('open'))closeReport();});
+$('repPdf').addEventListener('click',function(){
+  repMsg('Preparing PDF...');
+  reportPdf().then(function(b){return saveBlob(b,'Active-SOS-RTM-estimate-'+stamp()+'.pdf').then(function(){repMsg('PDF saved.');},function(e){saveFail(e,'Saving the PDF');});},
+    function(){repMsg('PDF export was blocked here. Use Download HTML, then print it to PDF from your browser.');});
+});
+$('repDl').addEventListener('click',function(){
+  saveBlob(new Blob([reportDocument()],{type:'text/html'}),'Active-SOS-RTM-estimate-'+stamp()+'.html')
+    .then(function(){repMsg('Report saved. Open it in your browser and use Print to make a PDF.');},function(e){saveFail(e,'Download');});
+});
+$('repPng').addEventListener('click',function(){
+  repMsg('Preparing image...');
+  reportPng().then(function(b){return saveBlob(b,'Active-SOS-RTM-estimate-'+stamp()+'.png').then(function(){repMsg('Image saved.');},function(e){saveFail(e,'Saving the image');});},
+    function(){repMsg('Image export was blocked here. Use Download report, or take a screenshot of this view.');});
+});
+$('repCopy').addEventListener('click',function(){
+  var t=reportText();
+  function done(ok){repMsg(ok?'Text summary copied to your clipboard.':'Copy was blocked. Use Download report instead.');}
+  try{navigator.clipboard.writeText(t).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}
+});
+window.__report={html:reportHTML,png:reportPng,pdf:reportPdf,text:reportText};
+
+sync(); render();
+window.__calc=calc; window.__S=S; window.__R=R;
+})();
+</script>
+<script>
+(function(){
+'use strict';
+var LEAD_ENDPOINT='/.netlify/functions/lead';
+var KEY='asos_rtm_lead_v1';
+var $=function(id){return document.getElementById(id);};
+var UTM=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+
+function utms(){
+  var out={},q=new URLSearchParams(location.search),saved={};
+  try{saved=JSON.parse(sessionStorage.getItem('asos_utm')||'{}');}catch(e){}
+  UTM.forEach(function(k){var v=q.get(k)||saved[k]; if(v) out[k]=String(v).slice(0,120);});
+  try{sessionStorage.setItem('asos_utm',JSON.stringify(out));}catch(e){}
+  return out;
+}
+utms();
+
+function unlock(scroll){
+  $('calcMain').hidden=false; $('calcMain').style.display=''; $('pinBar').hidden=false; $('pinBar').style.display=''; $('calcLocked').hidden=true;
+  $('leadForm').hidden=true; $('leadDone').hidden=false;
+  if(scroll){ try{$('calcMain').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){location.hash='calcMain';} }
+}
+try{ if(/[?&]reset=1/.test(location.search)) localStorage.removeItem(KEY); }catch(e){}
+try{ if(localStorage.getItem(KEY)==='1') unlock(false); }catch(e){}
+
+$('goCalc').addEventListener('click',function(e){e.preventDefault();$('calcMain').scrollIntoView({behavior:'smooth',block:'start'});});
+$('lockBtn').addEventListener('click',function(){
+  $('leadForm').scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(function(){$('lf-name').focus();},350);
+});
+
+function phoneDigits(v){
+  var d=String(v||'').replace(/\D/g,'');
+  if(d.length===11&&d.charAt(0)==='1') d=d.slice(1);
+  return d.length===10?d:'';
+}
+function setErr(id,msg){$(id).textContent=msg||'';}
+function validate(){
+  var ok=true,name=$('lf-name').value.trim(),email=$('lf-email').value.trim(),ph=phoneDigits($('lf-phone').value);
+  setErr('e-name', name.length<2?'Please enter your name.':''); if(name.length<2) ok=false;
+  var em=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  setErr('e-email', em?'':'Please enter a valid email address.'); if(!em) ok=false;
+  setErr('e-phone', ph?'':'Please enter a 10-digit US mobile number.'); if(!ph) ok=false;
+  var c=$('lf-consent').checked;
+  setErr('e-consent', c?'':'Please check the box to continue.'); if(!c) ok=false;
+  return ok?{name:name,email:email,phone:'+1'+ph}:null;
+}
+
+$('leadForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  setErr('leadMsg','');
+  var v=validate(); if(!v) return;
+  var btn=$('leadBtn'); btn.disabled=true; btn.textContent='Unlocking...';
+  var payload=Object.assign({
+    name:v.name,email:v.email,phone:v.phone,consent:true,
+    consent_text:$('consentText').textContent.trim(),
+    website:$('lf-website').value,
+    page:location.pathname,referrer:(document.referrer||'').slice(0,300)
+  },utms());
+  fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok) throw new Error(j.error||('HTTP '+r.status));});})
+    .then(function(){
+      try{localStorage.setItem(KEY,'1');}catch(e){}
+      unlock(true);
+    })
+    .catch(function(){
+      btn.disabled=false; btn.textContent='Unlock the calculator';
+      setErr('leadMsg','Something went wrong on our side. Please try again, or email info@activesos.com and we will send the calculator link.');
+    });
+});
+})();
+</script>
+</body></html>
